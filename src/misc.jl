@@ -66,9 +66,9 @@ function histogram(H, binwidth = auto_bindwidth(H); kwargs...)
     edges = collect(range(low, high, step=Float64(binwidth)))
     xvals = (edges[1:end-1] + edges[2:end])/2
 
-    return xvals, histogram(H, edges, xvals; kwargs...)
+    return histogram!(H, edges, xvals; kwargs...)
 end
-function histogram(H, edges, xvals; remove_zeros=false)
+function histogram!(H, edges, xvals; remove_zeros=false)
     # histogram
     w = fit(Histogram, H, edges).weights
     w = w / sum(w)
@@ -79,7 +79,7 @@ function histogram(H, edges, xvals; remove_zeros=false)
     idx_to_remove = findall(==(0), w)
     deleteat!(w, idx_to_remove)
     deleteat!(xvals, idx_to_remove)
-    return w
+    return xvals, w
 end
 
 function shared_histogram(H1, H2, binwidth=auto_bindwidth(H1, H2))

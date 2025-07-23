@@ -18,28 +18,28 @@ function av_sub_rate_model(fam, model_type)
     step_types = [:metropolis, :sqrt, :glauber, :gibbs]
     
     # codon
-    s0 = CodonSequence(L)
-    R[:codon] = Dict()
-    for step_type in step_types
-        step_type == :gibbs && continue
-        @info "Codons - $step_type"
-        n_samples = 1_000
-        params = SamplingParameters(;
-            sampling_type = :discrete, Teq=20*L, burnin=250*L,
-        )
-        R[:codon][step_type] = PottsEvolver.average_transition_rate(
-            model, step_type, s0; params, n_samples,
-        )
-    end
+    R[:codon] = Dict() # I'm never actually using codon
+    # s0 = CodonSequence(L)
+    # for step_type in step_types
+    #     step_type == :gibbs && continue
+    #     @info "Codons - $step_type"
+    #     n_samples = 1_000
+    #     params = SamplingParameters(;
+    #         sampling_type = :discrete, Teq=250*L, burnin=250*L,
+    #     )
+    #     R[:codon][step_type] = PottsEvolver.average_transition_rate(
+    #         model, step_type, s0; params, n_samples,
+    #     )
+    # end
 
     # aas
-    s0 = AASequence(L)
     R[:aa] = Dict()
+    s0 = AASequence(L)
     for step_type in step_types
         @info "AAs - $step_type"
-        n_samples = 10_000
+        n_samples = 1_000
         params = SamplingParameters(;
-            sampling_type = :discrete, Teq=20*L, burnin=250*L,
+            sampling_type = :discrete, Teq=250*L, burnin=250*L,
         )
         R[:aa][step_type] = PottsEvolver.average_transition_rate(
             model, step_type, s0; params, n_samples,
@@ -51,25 +51,25 @@ end
 function av_sub_rate_nat(fam, model_type)
     model = CP.load_model(; family=(fam, model_type))
     nat = read_fasta(projectdir(CP.ref_families[fam]["alignment"]))
-    if length(nat) > 2_500
-        nat = subsample_random(nat, 2_500)
+    if length(nat) > 1_000
+        nat = subsample_random(nat, 1_000)
     end
 
     R = Dict()
     step_types = [:metropolis, :sqrt, :glauber, :gibbs]
     
     # codon
-    S = map(s -> CodonSequence(s; source=:aa), nat)
     R[:codon] = Dict()
-    for step_type in step_types
-        step_type == :gibbs && continue
-        @info "Codons - $step_type"
-        R[:codon][step_type] = PottsEvolver.average_transition_rate(model, step_type, S)
-    end
+    # S = map(s -> CodonSequence(s; source=:aa), nat)
+    # for step_type in step_types
+    #     step_type == :gibbs && continue
+    #     @info "Codons - $step_type"
+    #     R[:codon][step_type] = PottsEvolver.average_transition_rate(model, step_type, S)
+    # end
 
     # aas
-    S = map(AASequence, nat)
     R[:aa] = Dict()
+    S = map(AASequence, nat)
     for step_type in step_types
         @info "AAs - $step_type"
         R[:aa][step_type] = PottsEvolver.average_transition_rate(model, step_type, S)
@@ -79,7 +79,7 @@ function av_sub_rate_nat(fam, model_type)
 end
 
 # for fam in keys(families)
-for fam in ["PF00072"]
+for fam in ["PF13354"]
     @info "Family $fam"
     for model_type in ["profile", "potts"]
         R = av_sub_rate_model(fam, model_type)
@@ -90,4 +90,4 @@ for fam in ["PF00072"]
     end
 end
 
-wsave(projectdir("models/families.yml"), YamlWrapper(families))
+wsave(projectdir("models/families.yml"), CP.YamlWrapper(families))

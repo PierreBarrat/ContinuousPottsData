@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.9
+# v0.20.11
 
 using Markdown
 using InteractiveUtils
@@ -234,6 +234,13 @@ let p = plot()
 	)
 end
 
+# ╔═╡ b8d64acb-4f55-42df-bfbe-2494e93ee243
+let
+	Ω_potts = map(s -> Ω_potts[s], step_type_list)
+	Ω_profile = map(s -> Ω_profile[s], step_type_list)
+	Ω_profile ./ Ω_potts 
+end
+
 # ╔═╡ f9395df2-aa06-4280-aaa9-1e2d00e187f2
 md"""
 ## Average rates: profile vs. Potts
@@ -367,6 +374,7 @@ let
 	rft = ref_step_type
 	## Option 1
 	p1 = let 
+		p = plot()
 		markerstrokewidth = 0.
 		alpha = .75
 		scatter!(
@@ -393,10 +401,14 @@ let
 
 	## Option 3
 	p3 = plot()
-	scatter!(ΔR[:, 1], label="\"Slow\" context", color=:blue)
-	scatter!(ΔR[:, 2], label="\"Red\" context", color=:red)
-
-	p2
+	scatter!(
+		Ri_context[rft][:, slow_seq_idx], Ri_context[rft][:, fast_seq_idx]
+	)
+	plot!(
+		[extrema(Ri_av_potts[rft])...], [extrema(Ri_av_potts[rft])...];
+		line=(:black, :dash), label="",
+	)
+	p3
 end	
 
 # ╔═╡ fd58a796-50b2-47bb-b969-8c844e7c2def
@@ -486,18 +498,19 @@ end
 # ╟─e54af0b4-608a-4f83-a66d-4b8397ab7ace
 # ╠═cedc6f57-b036-4f61-9bda-588122617c65
 # ╠═7a8d060a-8d1f-460f-bf4a-ba2a93c7d669
+# ╠═b8d64acb-4f55-42df-bfbe-2494e93ee243
 # ╟─f9395df2-aa06-4280-aaa9-1e2d00e187f2
 # ╟─37cb78d1-22a7-4f2e-a4f0-899d1de5ac82
 # ╟─c329814c-4f75-476c-b7d3-2221811d4040
 # ╠═0c988fc5-9dd7-49dc-ad60-a7bbf8cb679b
 # ╟─1127944b-02c4-4709-bca3-269dbd940a6c
 # ╟─c8e238ed-b207-4daf-a1ca-4800606fc9c2
-# ╟─ca5b24f6-3125-41b0-818e-0bdbb2717e19
+# ╠═ca5b24f6-3125-41b0-818e-0bdbb2717e19
 # ╟─0fe8884c-5c3e-4915-a182-5b44bc0b1ae2
 # ╠═ea102f64-5737-49e4-b58d-719f6ed7be6e
 # ╟─c03bb8c3-0387-4593-8eee-dd30bb43133f
 # ╠═2bd6cb78-3413-499b-8629-dedc16eed454
-# ╟─e9ec078e-354c-4bdc-91e0-869d36352863
+# ╠═e9ec078e-354c-4bdc-91e0-869d36352863
 # ╟─fd58a796-50b2-47bb-b969-8c844e7c2def
 # ╟─2465279d-18ec-47cc-968e-09a33885ce5e
 # ╠═ab7ff588-f802-46a4-83be-d7fff35c606b

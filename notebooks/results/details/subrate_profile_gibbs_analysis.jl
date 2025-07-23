@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.8
+# v0.20.13
 
 using Markdown
 using InteractiveUtils
@@ -199,6 +199,9 @@ G = map(1:L) do i
 	sum(x -> x^2, π[:, i])
 end
 
+# ╔═╡ bcc81fb5-f80a-44ed-a110-bb8246305c36
+histogram(1 .- G, bins=range(0, 1, length=10))
+
 # ╔═╡ e62e5890-ed07-404b-bdb2-fafec385f468
 let 
 	Rtheory = L - sum(G)
@@ -243,6 +246,24 @@ let p = plot()
 		title="Site specific rates - Gamma distribution"
 	)
 end
+
+# ╔═╡ 7ee6b4ae-ecb5-408d-8e76-75ab0a150c07
+Rglaub = map(1:L) do i
+	R = 0.
+	for a in 1:21, b in filter(!=(a), 1:21)
+		R += π[a, i]*π[b, i] / (π[a, i] + π[b, i])
+	end
+	R
+end
+
+# ╔═╡ 0b3a9114-f8fc-4a8b-b1dc-0b7011b58b33
+histogram(Rglaub, bins=range(0, 8, length=10))
+
+# ╔═╡ f6b712a9-a84b-4ca2-b00e-73a5eee4a111
+map(maximum, eachcol(π)) |> sortperm
+
+# ╔═╡ a80905e1-a1c1-4a75-a240-a48c7a00a5c9
+map(maximum, eachcol(π)) |> sort
 
 # ╔═╡ f35062a4-9b26-486f-8647-3a026d00d64e
 R_seq_theory = map(eq_sample.sequences) do s
@@ -290,7 +311,12 @@ end
 # ╟─b59c6ecd-7ea9-4c8a-985d-99513a9c2b06
 # ╟─54fdf6f9-e2c8-4ff8-8610-68590e171e53
 # ╠═2903ee37-ef66-416f-a893-9269c152f7de
-# ╟─e62e5890-ed07-404b-bdb2-fafec385f468
+# ╠═7ee6b4ae-ecb5-408d-8e76-75ab0a150c07
+# ╠═bcc81fb5-f80a-44ed-a110-bb8246305c36
+# ╠═f6b712a9-a84b-4ca2-b00e-73a5eee4a111
+# ╠═a80905e1-a1c1-4a75-a240-a48c7a00a5c9
+# ╠═0b3a9114-f8fc-4a8b-b1dc-0b7011b58b33
+# ╠═e62e5890-ed07-404b-bdb2-fafec385f468
 # ╟─7ca80aba-e28b-4d08-833e-a27d18c92af9
 # ╟─76673baa-20e1-45c9-85e2-fda1d51d0bb2
 # ╠═e83e9c2c-f5ce-4e2b-bfea-bb0786f26d54

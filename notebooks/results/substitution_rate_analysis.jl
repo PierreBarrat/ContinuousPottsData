@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.9
+# v0.20.11
 
 using Markdown
 using InteractiveUtils
@@ -138,30 +138,6 @@ md"""
 Correlation between number of substitutions in a short time and substitution rate (safety check)
 """
 
-# ╔═╡ fc5dcc45-e2d0-4809-bf3c-f72be68c05ea
-R_values
-
-# ╔═╡ b69c7a79-65c2-4cea-87d0-c1d007c933fd
-"""
-	empirical_sub_number(s0, potts, t)
-
-Start a chain at `s0` and compute the total number of substitutions in time `t`. 
-`step_type` is used in the function, but is not an argument (global).
-"""
-function empirical_sub_number(
-	s0, potts, t; repetitions=1000, state=PottsEvolver.CTMCState(copy(s0))
-)
-	debug_logger = ConsoleLogger(stderr, Logging.Debug)
-	parameters = SamplingParameters()
-	return nsub = map(1:repetitions) do _
-		PottsEvolver.reset!(state)
-		state.R = Rmodel
-		copy!(state.seq, s0)
-		_, nsub = PottsEvolver.mcmc_steps!(state, potts, t, step_type)
-		nsub
-	end
-end
-
 # ╔═╡ 315b13c1-e37a-4e27-9c28-634ab092fc37
 let p = plot()
 	t = 0.01
@@ -183,6 +159,9 @@ let p = plot()
 		title="For a set of equilibrium sequences",
 	)
 end
+
+# ╔═╡ fc5dcc45-e2d0-4809-bf3c-f72be68c05ea
+R_values
 
 # ╔═╡ 6d3c8b79-fdaa-4d8b-8acd-c4574e60df60
 let p = plot()
@@ -217,6 +196,27 @@ let p = plot()
 		ylabel="Probability", 
 		title="Number of substitutions\n empirical and expected Poisson distribution"
 	)
+end
+
+# ╔═╡ b69c7a79-65c2-4cea-87d0-c1d007c933fd
+"""
+	empirical_sub_number(s0, potts, t)
+
+Start a chain at `s0` and compute the total number of substitutions in time `t`. 
+`step_type` is used in the function, but is not an argument (global).
+"""
+function empirical_sub_number(
+	s0, potts, t; repetitions=1000, state=PottsEvolver.CTMCState(copy(s0))
+)
+	debug_logger = ConsoleLogger(stderr, Logging.Debug)
+	parameters = SamplingParameters()
+	return nsub = map(1:repetitions) do _
+		PottsEvolver.reset!(state)
+		state.R = Rmodel
+		copy!(state.seq, s0)
+		_, nsub = PottsEvolver.mcmc_steps!(state, potts, t, step_type)
+		nsub
+	end
 end
 
 # ╔═╡ 117b5e77-7bb5-4001-8f5e-a7f57d87ce50
@@ -656,7 +656,7 @@ end
 # ╟─6db1af48-2352-458d-a064-8e9cc6bcbb7d
 # ╟─57b69039-c34a-453d-868f-20fcb01ccf90
 # ╟─401f0244-f92c-4ac7-b08f-5da75fd646b6
-# ╟─068ee44d-a3c8-48bd-bbb5-14ef45748d37
+# ╠═068ee44d-a3c8-48bd-bbb5-14ef45748d37
 # ╟─f14e8be4-ddff-464b-ac46-12304efd0b20
 # ╠═40c5448f-9450-4377-8e6d-6f31b17cc19b
 # ╠═3340f8d4-02a8-4e2a-8dd4-0d04a044cafb

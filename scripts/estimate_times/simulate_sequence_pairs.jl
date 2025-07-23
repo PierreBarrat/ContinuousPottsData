@@ -61,7 +61,7 @@ function simulate_sequence_pairs(family, params)
     Tmin, Tmax = 1e-2, 2
     time_values = (Tmax - Tmin)*rand(n_pairs) .+ Tmin
     # av_sub_rate = "av_sub_rate_nat" # means n_sub vs time will be slope L, but leads to underestimation of time (only makes sense if starting from nat ofc)
-    av_sub_rate = "av_sub_rate_model" # means n_sub typically larger than time*L, which is normal since we start (slightly) out of eq.
+    av_sub_rate = "av_sub_rate_model" # means n_sub typically larger than time*L, which is normal since we start (slightly) out of eq (if starting from nat)
     initseq_method = :sample
 
     step_type = [:glauber, :gibbs]

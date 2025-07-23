@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.9
+# v0.20.13
 
 using Markdown
 using InteractiveUtils
@@ -185,6 +185,7 @@ function makeplt_Δt_inf_v_real(
 	kwargs...
 )	
 	p = plot()
+	L = length(first(data.s1))
 	for model in models
 		line = line_dict[model]
 		for i in 1:n_groups_Rseq
@@ -225,10 +226,10 @@ function makeplt_Δt_inf_v_real(
 			:model == model
 			Rmin < :Rseq < Rmax
 		end
-		R = round(mean(df.Rseq); sigdigits=3)
+		R = round(mean(df.Rseq) / L; sigdigits=3)
 		plot!(
 			-5*rand(2), -5*rand(2); 
-			line=(2.5), color=Rseq_group_color[i], label="<R>=$R"
+			line=(2.5), color=Rseq_group_color[i], label="<R>=$(R)"
 		)
 	end
 	
@@ -303,5 +304,5 @@ plot(
 # ╠═1473a21f-7c7a-49ea-9eab-f42e00b54216
 # ╠═8b04ff7c-c3cc-44cb-b032-210ce8c0f0c5
 # ╟─61fcbc17-baed-45bf-b757-0f8dbb141357
-# ╟─da4c8e97-b347-4b84-aeeb-fa8735addd7a
+# ╠═da4c8e97-b347-4b84-aeeb-fa8735addd7a
 # ╠═462a3dc1-c5ae-43da-93d1-36b466f71439

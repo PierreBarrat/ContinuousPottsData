@@ -34,6 +34,7 @@ using Zygote
 
 import DrWatson._wsave
 
+include("alisim.jl")
 include("drwatson_utils.jl")
 include("context_substitution_rates.jl")
 include("estimate_distance.jl")

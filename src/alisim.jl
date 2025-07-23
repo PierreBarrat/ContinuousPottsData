@@ -28,10 +28,10 @@ function alisim(
     @argcheck isabspath(out_directory) """
     Expected absolute path for `out_directory`. Instead $(out_directory)
     """
-    if !isempty(readdir(out_directory))
-        @warn "There is already data in $out_directory - Not running alisim"
-        return nothing
-    end
+    # if !isempty(readdir(out_directory))
+    #     @warn "There is already data in $out_directory - Not running alisim"
+    #     return nothing
+    # end
 
     ## consistency between L and root_seq
     @argcheck xor(L == 0, root_seq == (fastafile=nothing, name="")) """

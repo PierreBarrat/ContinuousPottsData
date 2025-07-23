@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.9
+# v0.20.13
 
 using Markdown
 using InteractiveUtils
@@ -19,6 +19,7 @@ begin
 	using Clustering
 	using DelimitedFiles
 	using Distributions
+	using LaTeXStrings
 	using LinearAlgebra
 	using Logging, LoggingExtras
 	using MultivariateStats
@@ -145,7 +146,7 @@ md"""
 hm = let
 	C = covariance_mat
 	C = convert(Matrix{Union{Missing, Float64}}, C)
-	foreach(i -> C[i,i]=missing, 1:L)
+	# foreach(i -> C[i,i]=missing, 1:L)
 	Cmax = maximum(skipmissing(C))
 	heatmap(C, clim=(-Cmax, Cmax), color=:bluesreds)
 	# vline!([44])
@@ -158,7 +159,7 @@ end
 hm_perm = let
 	C = covariance_mat[site_ranking, site_ranking]
 	C = convert(Matrix{Union{Missing, Float64}}, C)
-	foreach(i -> C[i,i]=missing, 1:L)
+	# foreach(i -> C[i,i]=missing, 1:L)
 	Cmax = maximum(skipmissing(C))
 	heatmap(C, clim=(-Cmax, Cmax), color=:bluesreds)
 	# vline!([44])
@@ -358,6 +359,41 @@ histograms_Rvar_chunk = let plts = []
 	)
 end;
 
+# ╔═╡ d872401f-0932-4704-9ddb-ea254be81581
+densities_Rseq_chunks = let p = plot()
+	bw = .05
+	for (c, chunk) in enumerate(chunks)
+		R_seq_chunk = vec(sum(Ri_mat_natural[chunk, :], dims=1)) / length(chunk)
+		density!(R_seq_chunk; color=c, label="Chunk $c", bandwidth=bw)
+		vline!([mean(R_seq_chunk)], line=(:dash), color=c, label="")
+	end
+	p
+end
+
+# ╔═╡ 5c836e15-ff79-4a84-8e55-b3905a83bd78
+histograms_Rseq_chunks = let plts = []
+	bins = range(extrema(Ri_mat_natural)..., length=25)
+	for (c, chunk) in enumerate(chunks)
+		# for each sequence, average value of Ri for i in chunk
+		R_seq_chunk = vec(mean(Ri_mat_natural[chunk, :], dims=1))
+		# 
+		z = round(std(R_seq_chunk)/mean(R_seq_chunk); sigdigits=2)
+		p = histogram(
+			R_seq_chunk; 
+			color=c, label="Chunk $c - σ/μ=$z", bins, normalize=:probability,
+		)
+		vline!([mean(R_seq_chunk)], line=(:black, :dash), label="")
+		push!(plts, p)
+	end
+	plts
+end
+
+# ╔═╡ 34b10945-f44e-49dc-a2f7-8ae0ff113aed
+plot(
+	histograms_Rseq_chunks...; 
+	layout=grid(3,1), top_margin=0mm, 
+)
+
 # ╔═╡ 23c395b4-a6ce-4bce-abc1-71770a04181c
 let p = plot()
 	layout = @layout [a{.33h}; b{.5w} c{.5w}]
@@ -373,13 +409,16 @@ md"""
 The contribution to variance is very weakly correlated to overall substitution rate. In other words, there are sites that evolve very fast in all backgrounds, others that are slow in all backgrounds, and finally others that are fast in some and slow in others. 
 """
 
+# ╔═╡ 74bbe5b2-3e7f-4ecf-b320-2c7612fc34a7
+
+
 # ╔═╡ 309ac592-503d-4165-aa91-bbca4dab2cf6
 md"""
 ## Dependence on the step-type
 """
 
 # ╔═╡ 4f6a5e42-dab9-4eb6-96c3-1f44310d2dc1
-other_step_type = :gibbs
+other_step_type = :metropolis
 
 # ╔═╡ 1de18ff3-d2ed-4cea-af79-f106e7556cec
 site_ranking_alt, var_score_alt, _ = CP.variance_contribution_scores(
@@ -403,6 +442,20 @@ end
 md"""
 ## Misc
 """
+
+# ╔═╡ 04a70a6a-fb50-4755-bc74-55178325b75d
+Ri_mat_natural
+
+# ╔═╡ 6ba13ee7-aff8-4504-af85-40f767974f35
+scatter(
+	Ri_mat_natural[36, :], Ri_mat_natural[95, :]; marker=(stroke(0)), alpha=.1
+)
+
+# ╔═╡ 541e9d78-0cae-49e1-83a2-d540968163cb
+covariance_mat[36, 95]
+
+# ╔═╡ a32b4830-3a44-4194-8635-2434c4d303c7
+Ri_var[95]
 
 # ╔═╡ dce44cb2-b995-4ae6-bbbb-f12d1d4de9a9
 CP.anneal(covariance_mat)
@@ -488,8 +541,8 @@ end
 # ╟─bb82ea69-4fd4-4ae3-9c98-92c467f1c617
 # ╟─566d98fb-1587-40b1-8dd2-d52a07e0fe6d
 # ╟─ef7f3578-688a-4ae7-a4eb-22b45e43d854
-# ╟─f99ec537-c443-401d-b7f6-55e824158ac4
-# ╟─49fa57f8-7f0e-4728-b342-e82cf5b1cdfe
+# ╠═f99ec537-c443-401d-b7f6-55e824158ac4
+# ╠═49fa57f8-7f0e-4728-b342-e82cf5b1cdfe
 # ╟─b6434fdd-bfc9-484d-a4b7-51bc831463bf
 # ╟─009497fc-5286-40e3-82cb-4296ed7bc817
 # ╠═2f62d8f5-983c-497b-b4bb-02d253c955e8
@@ -509,13 +562,21 @@ end
 # ╠═d067ef8d-0047-43ec-b02d-860035c65283
 # ╠═b2211014-b7dc-4646-959b-be1b790f4319
 # ╠═d4f87682-5eeb-4c31-96b6-0e5e92ff60a0
+# ╠═d872401f-0932-4704-9ddb-ea254be81581
+# ╠═5c836e15-ff79-4a84-8e55-b3905a83bd78
+# ╠═34b10945-f44e-49dc-a2f7-8ae0ff113aed
 # ╠═23c395b4-a6ce-4bce-abc1-71770a04181c
 # ╟─8cfcabfd-1fcb-4875-b472-e51e79ac4c73
+# ╠═74bbe5b2-3e7f-4ecf-b320-2c7612fc34a7
 # ╟─309ac592-503d-4165-aa91-bbca4dab2cf6
 # ╠═4f6a5e42-dab9-4eb6-96c3-1f44310d2dc1
 # ╠═1de18ff3-d2ed-4cea-af79-f106e7556cec
 # ╠═de3ea5c6-e25f-4dae-8828-0fb3dbfea6e5
 # ╟─1517d7eb-d450-4dde-9fb3-92f32e9b105e
+# ╠═04a70a6a-fb50-4755-bc74-55178325b75d
+# ╠═6ba13ee7-aff8-4504-af85-40f767974f35
+# ╠═541e9d78-0cae-49e1-83a2-d540968163cb
+# ╠═a32b4830-3a44-4194-8635-2434c4d303c7
 # ╠═dce44cb2-b995-4ae6-bbbb-f12d1d4de9a9
 # ╠═3a338bef-7048-4242-a9c0-599890e5421c
 # ╠═f2056cc0-06ab-4458-a101-11990961a6ad
