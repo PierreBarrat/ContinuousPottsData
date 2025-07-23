@@ -174,7 +174,7 @@ end
 root_folder = datadir("simulated/chains")
 
 sampling_type = [:continuous]
-step_type = [:glauber, :gibbs, :metropolis, :sqrt] # only for the main fam PF00072
+step_type = [:glauber, :gibbs, :metropolis, :sqrt]#, :glauber] # only for the main fam PF00072
 # step_type = [:glauber]
 families = [
     # "PF00072_potts_longterm" => "PF00072",
@@ -192,8 +192,8 @@ Tmax = 20
 nsteps = 100
 tvals = logrange(Tmin, Tmax, length=nsteps) # measured in sweeps for continuous
 
-n_init = 25
-n_repeats = 40 # for each init, this many repeats
+n_init = 100
+n_repeats = 5 # for each init, this many repeats
 
 ## long term simulation
 # model = ["potts"]
@@ -202,8 +202,8 @@ n_repeats = 40 # for each init, this many repeats
 # Tmax = 1000
 # nsteps = 1000
 # tvals = logrange(Tmin, Tmax, length=nsteps) # measured in sweeps for continuous
-# n_init = 3 # these will be picked at random, but then replaced by the three fixed inits chosen for each family.
-# n_repeats = 40 # for each init, this many repeats
+# n_init = 15 # these will be picked at random, but then replaced by the three fixed inits chosen for each family.
+# n_repeats = 10 # for each init, this many repeats
 
 
 for (label, family) in families
