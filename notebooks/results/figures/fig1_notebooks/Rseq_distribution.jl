@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.13
+# v0.20.16
 
 using Markdown
 using InteractiveUtils
@@ -103,7 +103,7 @@ function plot_R_distribution(R_potts, R_profile)
 	vline!([mean(R_potts)], color=1, label="", line=(:dash))
 	vline!([mean(R_profile)], color=2, label="", line=(:dash))
 	plot!(
-		xlabel=L"R(\mathbf{a})",
+		xlabel=L"R(\mathbf{a})/L",
 	)
 	return p
 end

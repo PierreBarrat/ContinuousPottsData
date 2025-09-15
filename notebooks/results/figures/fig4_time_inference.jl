@@ -107,7 +107,7 @@ plt_dt_inf_v_real_allseqs = let p = plot()
 	end
 	plot!([0, 2], [0, 2], line=(:black, :dash), alpha=1, label="")
 	plot!(
-		xlim=(-0.05, 2.5),
+		xlim=(-0.05, :auto),
 		ylim=(-0.05, 2.5),
 		xlabel="Δt - real",
 		ylabel="Δt - inferred", 
@@ -133,6 +133,9 @@ Rseq_quantiles = let
 	end
 	d
 end
+
+# ╔═╡ 4823dd3f-aac7-4365-b611-a17e2dd136f9
+data.Rseq |> sort
 
 # ╔═╡ bf6f696e-5878-46a8-b393-2ba956b37642
 Rseq_group_color = let
@@ -258,8 +261,9 @@ plt_dt_inf_v_real_byinit = makeplt_Δt_inf_v_real(
 	diagline=true, 
 	title="",
 	legendcolumns=1,
-	legendfontsize=16,
+	# legendfontsize=16,
 	xlim=(-.2, :auto),
+	context_label=:short, 
 )
 
 # ╔═╡ ad698879-8f55-436f-b431-79071b0d8f3b
@@ -320,6 +324,7 @@ end
 # ╠═5724ebb9-10c5-4016-bbaf-18ca70c67553
 # ╠═1d1506f7-0f96-4bf0-82a2-228e6e76134c
 # ╠═ce67e456-44df-4a66-bd67-1d9b00c5954d
+# ╠═4823dd3f-aac7-4365-b611-a17e2dd136f9
 # ╠═bf6f696e-5878-46a8-b393-2ba956b37642
 # ╟─b395a4f4-7585-48f6-9bde-293eee0c456d
 # ╠═0aa96eb2-bbb8-43be-8ad2-c8341717ebbc

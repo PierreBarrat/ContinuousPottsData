@@ -62,7 +62,7 @@ end
 	)
 """
 function plot_hamming!(
-	p, data::DataFrame; 
+	p, data::AbstractDataFrame; 
 	model="potts", step_type=:glauber, init=:all, 
 	kwargs...
 )
@@ -87,18 +87,35 @@ end
 	)
 """
 function plot_hamming_byinit(
-	data, initial_sequences;
+	data;
 	step_type=:glauber, 
 	Hmax=missing, 
 	kwargs...
 )
-	# use R_potts to choose interesting init sequences
+	quantiles = [.33, .66, 1.]
+	quantile_names=["slow contexts", "intermediate", "fast contexts"]
+	Rquantiles = quantile(data.R_potts, quantiles)
+	get_quantile_name(R) = for (name, Rq) in zip(quantile_names, Rquantiles)
+		if R <= Rq
+			return name
+		end
+	end
+	data = @transform data @byrow :context = get_quantile_name(:R_potts)
+	data = sort(data, :R_potts)
+
+	L = length(first(data.init))
+	
 	p = plot()
-	for (init, R) in initial_sequences
+	gdf = groupby(data, [:context])
+	for df in gdf
+		R = round(mean(df.R_potts)/L; sigdigits=2)
+		context = first(df.context)
 		plot_hamming!(
-			p, data;
-			model="potts", step_type, init, 
-			label="R=$(round(R; sigdigits=3))", line_z=R, seriescolor=:bluesreds, 
+			p, df;
+			model="potts", step_type, 
+			label="$context - <R>=$(round(R; sigdigits=2))", 
+			line_z=R, 
+			seriescolor=:bluesreds, 
 		)
 	end
 	hline!([Hmax], line=(:black, :dash), label="")
@@ -135,18 +152,19 @@ function do_figure(family, step_type)
 		"$(family)_potts_longterm", 
 		"data_summarized.jld2"
 	)
-	data, _ = load_models_and_data(datafile)
-	initial_sequences = wload(
-		datadir("initial_sequences", family, "initial_sequences.jld2")
-	)
-	initial_sequences = collect(values(initial_sequences[string(step_type)]))
-
+	data, data_R_init = load_models_and_data(datafile)
+	
+	@subset! data @byrow :step_type == step_type
+	@subset! data_R_init @byrow :step_type == step_type
+	@select!(data_R_init, :init, :R_potts) 
+	data = innerjoin(data_R_init, data, on=:init)
+	
 	# av distance from nat. sequences to init. 
 	Hmax = av_sequence_distance(family, data)
 
 	# plot
 	p = plot_hamming_byinit(
-		data, initial_sequences; Hmax
+		data; Hmax
 	)
 	plot!(
 		xlabel="time", 

@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.13
+# v0.20.16
 
 using Markdown
 using InteractiveUtils
@@ -78,7 +78,7 @@ end
 	)
 """
 function plot_hamming!(
-	p, data::DataFrame; 
+	p, data::AbstractDataFrame; 
 	model="potts", step_type=:glauber, sampling_type=:continuous, init=:all, 
 	kwargs...
 )
@@ -108,6 +108,70 @@ function get_init_for_plot(family, step_type)
 	return initial_sequences = dat_init[string(step_type)]
 end
 
+# ╔═╡ e4eb9d60-8e3f-4b35-b097-7eeee168ca3d
+# ╠═╡ disabled = true
+#=╠═╡
+data_tmp = let
+	family = "PF00072"
+	step_type = :glauber
+	sampling_type = :continuous 
+	models=["potts", "profile"]
+	
+	datafile = datadir("simulated/chains", family, "data_summarized.jld2")
+	data, data_R_init = load_models_and_data(datafile)
+	@subset! data @byrow :step_type == step_type
+	@subset! data_R_init @byrow :step_type == step_type
+	@select!(data_R_init, :init, :R_potts) 
+	data = innerjoin(data_R_init, data, on=:init)
+	
+end;
+  ╠═╡ =#
+
+# ╔═╡ 55015f06-a773-40f1-8086-6bb4a85e1b14
+# ╠═╡ disabled = true
+#=╠═╡
+let 
+	step_type = :glauber
+	sampling_type = :continuous 
+	models=["potts", "profile"]
+	
+	quantiles = [.33, .66, 1.]
+	quantile_names=["slow contexts", "intermediate", "fast contexts"]
+	Rquantiles = quantile(data_tmp.R_potts, quantiles)
+	get_quantile_name(R) = for (name, Rq) in zip(quantile_names, Rquantiles)
+		if R <= Rq
+			return name
+		end
+	end
+	data = @transform data_tmp @byrow :context = get_quantile_name(:R_potts)
+	
+	p = plot()
+	gdf = groupby(data, [:context])
+	for df in gdf
+		R = round(mean(df.R_potts); sigdigits=3)
+		if "potts" in models
+			plot_hamming!(
+				p, df;
+				model="potts", step_type, sampling_type, 
+				label="R=$R", line_z=R, seriescolor=:bluesreds, 
+			)
+		end
+		if "profile" in models
+			plot_hamming!(
+				p, df;
+				model="profile", step_type, sampling_type, 
+				label="", 
+				line_z=R, 
+				seriescolor=:bluesreds, 
+				line=(:dash),
+				colorbar=false, 
+			)
+		end
+	end
+	p
+end
+  ╠═╡ =#
+
 # ╔═╡ c58c06c4-f80f-402f-b4c0-5f22bf546c58
 """
 	plot_hamming_byinit(
@@ -117,31 +181,41 @@ end
 	)
 """
 function plot_hamming_byinit(
-	data, initial_sequences; 
+	data; 
 	step_type=:glauber, 
 	sampling_type=:continuous, 
 	models=["potts", "profile"],
-	qs=[.1, .5, .9], 
 	Hmax=missing, 
 	kwargs...
 )
-	# use R_potts to choose interesting init sequences
-	# initial_sequences = get_init_for_plot(data_R_init, qs, "potts", step_type) 
+	quantiles = [.33, .66, 1.]
+	quantile_names=["slow contexts", "intermediate", "fast contexts"]
+	Rquantiles = quantile(data.R_potts, quantiles)
+	get_quantile_name(R) = for (name, Rq) in zip(quantile_names, Rquantiles)
+		if R <= Rq
+			return name
+		end
+	end
+	@transform! data @byrow :context = get_quantile_name(:R_potts)
 
+	L = length(first(data.init))
+	
 	p = plot()
-	for (init, R) in values(initial_sequences)
-		R = round(R; sigdigits=3)
+	gdf = groupby(data, [:context])
+	for df in gdf
+		R = round(mean(df.R_potts)/L; sigdigits=2)
+		context = first(df.context)
 		if "potts" in models
 			plot_hamming!(
-				p, data;
-				model="potts", step_type, sampling_type, init, 
-				label="R=$R", line_z=R, seriescolor=:bluesreds, 
+				p, df;
+				model="potts", step_type, sampling_type, 
+				label="$context - " * L"\langle R \rangle=%$R", line_z=R, seriescolor=:bluesreds, 
 			)
 		end
 		if "profile" in models
 			plot_hamming!(
-				p, data;
-				model="profile", step_type, sampling_type, init, 
+				p, df;
+				model="profile", step_type, sampling_type, 
 				label="", 
 				line_z=R, 
 				seriescolor=:bluesreds, 
@@ -179,14 +253,13 @@ end
 # ╔═╡ 3d3957ee-d992-477e-b273-8849571250d9
 begin
 	function make_hamming_v_time_plots(
-		data::DataFrame, initial_sequences; 
+		data::DataFrame; 
 		step_type=:glauber, 
 		models=["potts", "profile"], 
 		Hmax=missing, 
-		qs=[.1, .5, .9],
 	)
 		plt_by_init = plot_hamming_byinit(
-			data, initial_sequences;
+			data;
 			step_type, models,
 			xlabel="time", 
 			ylabel="Hamming distance",
@@ -237,15 +310,38 @@ begin
 		else
 			string(family.match)
 		end
+		
 		data, data_R_init = load_models_and_data(datafile)
-		initial_sequences = get_init_for_plot(family, step_type)
+		@subset! data @byrow :step_type == step_type
+		@subset! data_R_init @byrow :step_type == step_type
+		@select!(data_R_init, :init, :R_potts) 
+		data = innerjoin(data_R_init, data, on=:init)
+
 		Hmax = av_sequence_distance(family, data) # family should be parsed from the name of datafile...
 		return make_hamming_v_time_plots(
-			data, initial_sequences; 
+			data; 
 			Hmax, step_type, kwargs...
 		)
 	end
 end
+
+# ╔═╡ 28fb4308-0e3d-4aa6-875d-1793bb456ef8
+# ╠═╡ skip_as_script = true
+#=╠═╡
+let 
+	# family = "PF00072"
+	# step_type = :glauber
+
+	# datafile = datadir("simulated/chains", family, "data_summarized.jld2")
+	# make_hamming_v_time_plots(datafile; step_type)
+
+	# data, data_R_init = load_models_and_data(datafile)
+	# @subset! data @byrow :step_type == step_type
+	# @subset! data_R_init @byrow :step_type == step_type
+	# @select!(data_R_init, :init, :R_potts) 
+	# data = innerjoin(data_R_init, data, on=:init)
+end
+  ╠═╡ =#
 
 # ╔═╡ 558ebef6-b01a-4b3d-b344-02196e962a38
 function main(family)
@@ -260,34 +356,6 @@ function main(family)
 	)
 end
 
-# ╔═╡ feae22bc-32fb-4bf6-90bc-9b2762eeada7
-# ╠═╡ skip_as_script = true
-#=╠═╡
-data, initial_sequences = let
-	family = "PF00072"
-	step_type = :gibbs
-	datafile = datadir("simulated/chains", family, "data_summarized.jld2")
-	data, data_R_init = load_models_and_data(datafile)
-
-	initial_sequences = get_init_for_plot(family, step_type)
-
-	Hmax = av_sequence_distance(family, data) # family should be parsed from the name of datafile...
-	# make_hamming_v_time_plots(data, initial_sequences; Hmax, models=["potts", "profile"])
-	data, initial_sequences
-end;
-  ╠═╡ =#
-
-# ╔═╡ 16dcc8ff-8ed9-4a04-8768-c09464add6bb
-#=╠═╡
-let
-	family = "PF00072"
-	step_type=:gibbs
-
-	Hmax = av_sequence_distance(family, data) # family should be parsed from the name of datafile...
-	make_hamming_v_time_plots(data, initial_sequences; Hmax, step_type)
-end
-  ╠═╡ =#
-
 # ╔═╡ Cell order:
 # ╠═c44ae1e9-4441-47d4-a899-de0aea381ed9
 # ╠═ede54df8-c4d6-4bde-9c6b-8f3f3a14e667
@@ -296,9 +364,10 @@ end
 # ╟─249e3e80-7f44-4917-8eac-31a855eab686
 # ╠═2e76de8e-0584-4d9b-8078-46241cd1482d
 # ╠═3ea58c1f-4214-4a56-be7e-0c78ac6f94d8
+# ╠═e4eb9d60-8e3f-4b35-b097-7eeee168ca3d
+# ╠═55015f06-a773-40f1-8086-6bb4a85e1b14
 # ╠═c58c06c4-f80f-402f-b4c0-5f22bf546c58
 # ╟─975c74da-a0e5-48f7-9e22-a8a4669c942d
 # ╠═3d3957ee-d992-477e-b273-8849571250d9
+# ╠═28fb4308-0e3d-4aa6-875d-1793bb456ef8
 # ╠═558ebef6-b01a-4b3d-b344-02196e962a38
-# ╠═feae22bc-32fb-4bf6-90bc-9b2762eeada7
-# ╠═16dcc8ff-8ed9-4a04-8768-c09464add6bb
