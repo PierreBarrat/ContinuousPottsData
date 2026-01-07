@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.13
+# v0.20.16
 
 using Markdown
 using InteractiveUtils
@@ -137,7 +137,7 @@ function make_layout(
 		layout=grid(1, 3),
 		size=(1800, 600),
 		left_margin=12mm,
-		bottom_margin=12mm,
+		bottom_margin=15mm,
 		dpi=250,
 		labelfontsize=20,
 		gridalpha=.1

@@ -17,7 +17,7 @@ Otherwise, the length of simulated seqeunces `L` must be provided.
 function alisim(
     newick::AbstractString, model::AbstractString;
     L::Int=0,
-    root_seq = (fastafile=nothing, name=""),
+    root_seq=(fastafile=nothing, name=""),
     out_directory=".",
     prefix="alignment",
     repetitions=1,

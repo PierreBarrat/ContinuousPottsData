@@ -128,8 +128,8 @@ function scatter_R_profile_potts(
 		line=(:black, :dash), label="Pearson R: $(round(linfit.R; sigdigits=2))"
 	)
 	plot!(;
-		xlabel=L"$R(\mathbf{a})/L$ - Potts",
-		ylabel=L"$R(\mathbf{a})/L$ - profile",
+		xlabel=L"$R(\mathbf{a})/L$ - profile",
+		ylabel=L"$R(\mathbf{a})/L$ - Potts",
 		kwargs...
 	)
 end
