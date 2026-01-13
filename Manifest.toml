@@ -204,8 +204,8 @@ uuid = "47718e42-2ac5-11e9-14af-e5595289c2ea"
 version = "0.1.5"
 
 [[deps.BioSequenceMappings]]
-deps = ["ArgCheck", "FASTX", "OneHotArrays", "ProgressMeter", "Random"]
-path = "/home/pierrebc/Documents/julia/dev/BioSequenceMappings/"
+deps = ["ArgCheck", "FASTX", "OneHotArrays", "Random"]
+git-tree-sha1 = "dfabece53999ece89b439cc7f3ce372663c32191"
 uuid = "a84bc454-70cc-4f51-8a9d-ca76a5a82222"
 version = "0.1.6"
 
