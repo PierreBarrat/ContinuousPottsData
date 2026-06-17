@@ -116,20 +116,20 @@ function scatter_R_profile_potts(
 	R_potts, R_profile; marker_args=(;markersize=4, markeralpha=0.5), kwargs...
 )
 	p = scatter(
-		R_profile, R_potts; 
+		R_potts, R_profile;
 		label="", marker_args...
 	)
 	
 	# lin fit
-	linfit = fitlinear(R_profile, R_potts)
-	xvals = [.95*minimum(R_profile), 1.0*maximum(R_profile)]
+	linfit = fitlinear(R_potts, R_profile)
+	xvals = [.95*minimum(R_potts), 1.0*maximum(R_potts)]
 	plot!(
 		xvals, linfit.(xvals);
 		line=(:black, :dash), label="Pearson R: $(round(linfit.R; sigdigits=2))"
 	)
 	plot!(;
-		xlabel=L"$R(\mathbf{a})/L$ - profile",
-		ylabel=L"$R(\mathbf{a})/L$ - Potts",
+		xlabel=L"$R(\mathbf{a})/L$ - Potts",
+		ylabel=L"$R(\mathbf{a})/L$ - profile",
 		kwargs...
 	)
 end

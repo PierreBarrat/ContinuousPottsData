@@ -50,3 +50,4 @@ Zygote = "e88e6eb3-aa80-5325-afca-941959d7151f"
 [compat]
 DrWatson = "2.18.0"
 julia = "1.11.5"
+EasyFit = "~0.6"

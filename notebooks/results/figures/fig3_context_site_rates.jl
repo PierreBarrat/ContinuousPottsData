@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.16
+# v0.20.21
 
 using Markdown
 using InteractiveUtils
@@ -35,97 +35,6 @@ Plots.default(; pubfig(18)...)
 # ╔═╡ 3c035b97-4fcc-47a0-a668-b0f6207da84d
 function load_data(family, step_type)
 	return wload(datadir("figures/fig3", "$(family)_$(step_type).jld2"))
-end
-
-# ╔═╡ df9fb994-db3c-49bb-8565-3f8ca42ba2c9
-"""
-	scatter_Rc_contexts(
-		data_figure; marker_args=(strokewidth=1, markeralpha=.75),
-	)
-"""
-function scatter_Rc_contexts(
-	data_figure; marker_args=(markerstrokewidth=.25, markeralpha=.75),
-)
-	# plotting the first init vs the last
-	@unpack Ri_inits, initial_sequences, site_ranking = data_figure
-	# sort inits - it's an array of tuples (sequence, R)
-	initial_sequences = sort(initial_sequences, by=x->x[2])
-	Ri_slow = Ri_inits[initial_sequences[1][1]]
-	Ri_fast = Ri_inits[initial_sequences[3][1]]
-	
-	p = scatter(
-		Ri_slow, Ri_fast; label="", marker_args...
-	)
-
-	# Plot "special" positions that will be shown as histograms below
-	i, j = interesting_positions(length(site_ranking))
-	i, j = site_ranking[[i, j]]
-	scatter!(
-		Ri_slow[i:i], Ri_fast[i:i]; 
-		label="i=$i", color=:red, marker=(:^, 16), markerstrokewidth=.75,
-	)
-	scatter!(
-		Ri_slow[j:j], Ri_fast[j:j]; 
-		label="i=$j", color=:green, marker=(:^, 16), markerstrokewidth=.75,
-	)
-
-	# Diagonal line
-	plot!(
-		[extrema(Ri_fast)...], [extrema(Ri_fast)...]; 
-		line=(:black, :dash), label=""
-	)
-	plot!(
-		xlabel=L"$R_i^{C}$ - slow context", 
-		ylabel=L"$R_i^{C}$ - fast context",
-		labelfontsize=20,
-		bottom_margin=15mm,
-	)
-	
-	return p
-end
-
-# ╔═╡ 3beedbf8-c1f7-4b76-a080-d0441a44b20a
-"""
-	histograms_Ri_special_positions(data_figure)
-"""
-function histograms_Ri_special_positions(data_figure)
-	@unpack R_mat, site_ranking = data_figure
-
-	# get the two positions to plot
-	i, j = interesting_positions(length(site_ranking))
-	i, j = site_ranking[[i, j]]
-
-	# what to plot, and bins
-	Ri = vec(R_mat[i, :])
-	Rj = vec(R_mat[j, :])
-	bins = range(extrema(vcat(Ri, Rj))..., length=20)
-	xticks_vals = collect(0:.5:maximum(bins))
-
-	# plot
-	lw = 2 # bar stroke width
-	pi = histogram(
-		Ri; 
-		bins, 
-		label=" i=$i", 
-		color=:red, 
-		lw,
-		xticks=(xticks_vals, ["" for _ in 1:length(Ri)]),
-		title="Distribution over nat. sequences",
-		top_margin=0mm,
-		bottom_margin=-7mm,
-	)
-	pj = histogram(
-		Rj; 
-		bins, 
-		label=" i=$j", 
-		color=:green, 
-		lw,
-		xticks=xticks_vals, 
-		xlabel=L"R_i^C",
-		bottom_margin=10mm,
-	)
-
-	return pi, pj
 end
 
 # ╔═╡ cf329b0e-d836-4343-b48e-f539a060d078
@@ -274,6 +183,117 @@ function hamming_vs_time(data)
 	return plts
 end
 
+# ╔═╡ 64830935-8cd3-4616-baf6-b3f435a8cd72
+function letter_label!(p, letter, position=(.05, .93))
+	annotate!(
+		p, 
+		[(position, Plots.text(letter, :left, 26, :black, "Helvetica Bold"))]
+	)
+end
+
+# ╔═╡ 9fcbb543-076d-485e-9a74-02fcad1a996d
+function interesting_positions(L; family="PF00072")
+	# one site that should be very context dependent
+	# another that should be context independent
+	# interpreted as indices in a ranking of sites
+	return if family == "PF00072"
+		1, round(Int, 2*L/3) + 1
+	else
+		1, round(Int, 2*L/3)
+	end
+end
+
+# ╔═╡ df9fb994-db3c-49bb-8565-3f8ca42ba2c9
+"""
+	scatter_Rc_contexts(
+		data_figure; marker_args=(strokewidth=1, markeralpha=.75),
+	)
+"""
+function scatter_Rc_contexts(
+	data_figure; marker_args=(markerstrokewidth=.25, markeralpha=.75),
+)
+	# plotting the first init vs the last
+	@unpack Ri_inits, initial_sequences, site_ranking = data_figure
+	# sort inits - it's an array of tuples (sequence, R)
+	initial_sequences = sort(initial_sequences, by=x->x[2])
+	Ri_slow = Ri_inits[initial_sequences[1][1]]
+	Ri_fast = Ri_inits[initial_sequences[3][1]]
+	
+	p = scatter(
+		Ri_slow, Ri_fast; label="", marker_args...
+	)
+
+	# Plot "special" positions that will be shown as histograms below
+	i, j = interesting_positions(length(site_ranking))
+	i, j = site_ranking[[i, j]]
+	scatter!(
+		Ri_slow[i:i], Ri_fast[i:i]; 
+		label="i=$i", color=:red, marker=(:^, 16), markerstrokewidth=.75,
+	)
+	scatter!(
+		Ri_slow[j:j], Ri_fast[j:j]; 
+		label="i=$j", color=:green, marker=(:^, 16), markerstrokewidth=.75,
+	)
+
+	# Diagonal line
+	plot!(
+		[extrema(Ri_fast)...], [extrema(Ri_fast)...]; 
+		line=(:black, :dash), label=""
+	)
+	plot!(
+		xlabel=L"$R_i^{C}$ - slow context", 
+		ylabel=L"$R_i^{C}$ - fast context",
+		labelfontsize=20,
+		bottom_margin=15mm,
+	)
+	
+	return p
+end
+
+# ╔═╡ 3beedbf8-c1f7-4b76-a080-d0441a44b20a
+"""
+	histograms_Ri_special_positions(data_figure)
+"""
+function histograms_Ri_special_positions(data_figure)
+	@unpack R_mat, site_ranking = data_figure
+
+	# get the two positions to plot
+	i, j = interesting_positions(length(site_ranking))
+	i, j = site_ranking[[i, j]]
+
+	# what to plot, and bins
+	Ri = vec(R_mat[i, :])
+	Rj = vec(R_mat[j, :])
+	bins = range(extrema(vcat(Ri, Rj))..., length=20)
+	xticks_vals = collect(0:.5:maximum(bins))
+
+	# plot
+	lw = 2 # bar stroke width
+	pi = histogram(
+		Ri; 
+		bins, 
+		label=" i=$i", 
+		color=:red, 
+		lw,
+		xticks=(xticks_vals, ["" for _ in 1:length(Ri)]),
+		title="Distribution over nat. sequences",
+		top_margin=0mm,
+		bottom_margin=-7mm,
+	)
+	pj = histogram(
+		Rj; 
+		bins, 
+		label=" i=$j", 
+		color=:green, 
+		lw,
+		xticks=xticks_vals, 
+		xlabel=L"R_i^C",
+		bottom_margin=10mm,
+	)
+
+	return pi, pj
+end
+
 # ╔═╡ cc9f7f64-47fb-402e-a15e-49c263fd932f
 begin
 	function make_figure3(data_figure)
@@ -295,7 +315,20 @@ begin
 		)
 	
 		ht1, ht2, ht3 = hamming_vs_time(data_figure)
-	
+
+		# label plots with letters
+		letter_label!(p1, "A", (1.05, .95))
+		letter_label!(pi, "B", (1.05, .95))
+		letter_label!(p2, "C", (0.05, .88))
+		letter_label!(h1, "D", (0.05, .78))
+		letter_label!(ht1, "E", (.88, .10))
+
+		# standardize x-axis in some plots
+		lim_Ric = xlims(p1)
+		foreach(p -> xlims!(p, lim_Ric), (pi, pj))
+		lim_av_Ric = xlims(p2)
+		foreach(p -> xlims!(p, lim_av_Ric), (h1, h2, h3))
+		
 		layout = @layout(
 			[
 				[p1{0.55h}; _; pi{0.21h} ; pj{0.21h}] [p2{0.5h}; h1; h2; h3] [ht1; ht2; ht3]
@@ -344,18 +377,6 @@ for family in ["PF00595", "PF13354"]
 	)
 end
 
-# ╔═╡ 9fcbb543-076d-485e-9a74-02fcad1a996d
-function interesting_positions(L; family="PF00072")
-	# one site that should be very context dependent
-	# another that should be context independent
-	# interpreted as indices in a ranking of sites
-	return if family == "PF00072"
-		1, round(Int, 2*L/3) + 1
-	else
-		1, round(Int, 2*L/3)
-	end
-end
-
 # ╔═╡ fa1564d8-d91c-4d2b-b9cb-6bb386e6ddce
 fig3 = make_figure3("PF00072", :glauber)
 
@@ -372,6 +393,7 @@ fig3 = make_figure3("PF00072", :glauber)
 # ╠═e3d29fdc-b000-4a3b-90c9-f077689bc30e
 # ╠═8696655d-8447-42e2-9209-32205ecf6371
 # ╠═ecab0196-8cec-4849-a4a5-2a2b93510e9d
+# ╠═64830935-8cd3-4616-baf6-b3f435a8cd72
 # ╠═cc9f7f64-47fb-402e-a15e-49c263fd932f
 # ╠═63f40757-09c8-4fcf-8c8a-19113f40d703
 # ╠═1e4234fd-87c5-42bc-817b-d0a87d51f0df

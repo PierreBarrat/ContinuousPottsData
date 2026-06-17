@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.16
+# v0.20.21
 
 using Markdown
 using InteractiveUtils
@@ -32,6 +32,14 @@ mm = Plots.PlotMeasures.mm
 # ╔═╡ eb1c9f47-4813-4ba6-87c7-2edac6c11b1c
 Plots.default(; pubfig(18)...)
 
+# ╔═╡ 5098865e-a6dd-4dad-a376-27d846097c62
+function letter_label!(p, letter)
+	annotate!(
+		p, 
+		[((.05, .93), Plots.text(letter, :left, 26, :black, "Helvetica Bold"))]
+	)
+end
+
 # ╔═╡ c1e76bcb-65cd-43a6-8038-2dae8c7f135a
 # for use in REPL
 function do_fig1(family, step_type; marker_args=(markersize=4, markeralpha=.5))
@@ -50,6 +58,19 @@ function do_fig1(family, step_type; marker_args=(markersize=4, markeralpha=.5))
 		   step_type
 	)
 	
+	# annotate and place legend
+	letter_label!(plt_R_distribution, "A")
+	plot!(plt_R_potts_v_profile, legend=:bottomright)
+	letter_label!(plt_R_potts_v_profile, "B")
+	letter_label!(plt_R_vs_E, "C")
+	letter_label!(plt_hamming_v_time, "D")
+	letter_label!(plt_hamming_v_time_by_init, "E")
+
+	# standardize limits for R/L axes
+	lim_potts = xlims(plt_R_potts_v_profile)
+	xlims!(plt_R_distribution, lim_potts)
+	xlims!(plt_R_vs_E, lim_potts)
+	xlims!(plt_R_vs_CDE, lim_potts)
 	
 	# layout = @layout([a{.55h} [b; c]; d e])
 	layout = @layout([a b c; d{.45w} e])
@@ -160,6 +181,7 @@ end
 # ╠═96ecbfa7-9a5c-40c0-a5f8-ca52497f1e5d
 # ╠═eb1c9f47-4813-4ba6-87c7-2edac6c11b1c
 # ╠═513f0fb7-3b5b-4136-ba48-c06007850ae5
+# ╠═5098865e-a6dd-4dad-a376-27d846097c62
 # ╠═c1e76bcb-65cd-43a6-8038-2dae8c7f135a
 # ╠═bc6106ed-7e0d-4ce9-8669-09fd43265966
 # ╠═7db7a365-bb4b-4bda-8638-199d85fa862f

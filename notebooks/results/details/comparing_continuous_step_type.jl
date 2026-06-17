@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.13
+# v0.20.21
 
 using Markdown
 using InteractiveUtils
@@ -242,7 +242,7 @@ Note that this breaks the perfect functional dependence between step types, in t
 md"""
 For Gibbs, there is a nice simplification. We have 
 
-$$q_{ia}^{gibbs} = \frac{e^{-E(\sigma(s, i, a))}}{\sum_a -E(\sigma(s, i, a)} = \frac{e^{-E(\sigma(s, i, a))}}{Z_i}$$
+$$q_{ia}^{gibbs} = \frac{e^{-E(\sigma(s, i, a))}}{\sum_a e^{-E(\sigma(s, i, a)}} = \frac{e^{-E(\sigma(s, i, a))}}{Z_i}$$
 
 if $a \neq s_i$, and $q_{ia}^{gibbs}=0$ if $a=s_i$. 
 
@@ -375,7 +375,7 @@ md"""
 """
 
 # ╔═╡ f5a74e5a-1294-4735-91e5-0e1c3f62a471
-let 
+p_rates_v_DE_scaled, p_rates_v_DE_unscaled = let 
 	ΔEvals = range(-3, 3, length=1000)
 	q_metro = map(E -> E > 0 ? exp(-E) : 1., ΔEvals)
 	q_sqrt = map(E -> exp(-E/2), ΔEvals)
@@ -397,8 +397,11 @@ let
 	plot!(p_scaled, ΔEvals, q_glauber / sum(q_glauber), label="Glauber")
 	plot!(p_scaled, ΔEvals, q_sqrt / sum(q_sqrt), label="Square-root")
 
-	p_scaled
+	p_scaled, p_unscaled
 end
+
+# ╔═╡ e9a9e905-e2bc-4a03-aced-c7ed1814d6c6
+p_rates_v_DE_unscaled
 
 # ╔═╡ Cell order:
 # ╠═e99ec6ee-0354-11f0-1404-a9ef7d621089
@@ -445,3 +448,4 @@ end
 # ╟─9e6e32ae-8770-44a8-9b10-44244bc6d296
 # ╟─5c9b5503-25d7-4cf5-a155-f71dd625eb53
 # ╠═f5a74e5a-1294-4735-91e5-0e1c3f62a471
+# ╠═e9a9e905-e2bc-4a03-aced-c7ed1814d6c6
