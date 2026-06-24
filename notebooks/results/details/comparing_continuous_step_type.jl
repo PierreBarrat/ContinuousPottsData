@@ -121,7 +121,7 @@ eq_sample = let
 end
 
 # ╔═╡ 992d5948-8411-4616-b4ac-c1d0027c7788
-step_types = [:glauber, :metropolis, :sqrt, :gibbs]
+step_types = [:glauber, :metropolis, :sqrt, :mutsel, :gibbs]
 
 # ╔═╡ cbc31470-b825-48dd-b57d-8caf73ed2cec
 step_type_color = let
@@ -182,6 +182,12 @@ begin
 	end
 end
 
+# ╔═╡ 3626f3bf-3cb5-44c0-84b5-774f70175bc8
+let
+	Q = PottsEvolver.transition_rates(refseq, potts, :mutsel)
+	Rav_steptypes[:mutsel]
+end
+
 # ╔═╡ c66169e4-939c-498e-8cfe-8f13313527cf
 all_subrate = all_transition_rates(refseq, potts; seqid=1)
 
@@ -217,7 +223,7 @@ However, the same cannot be said for Gibbs since $q^{gibbs}$ depends on more tha
 # ╔═╡ ecab0616-7f44-4c37-8185-4f64844048ce
 plot(
 	all_subrate_plots...,
-	layout=grid(1,3), size=(1500, 500), left_margin=10mm, bottom_margin=12mm,
+	layout=grid(1,length(step_types)), size=(2000, 500), left_margin=10mm, bottom_margin=12mm,
 )
 
 # ╔═╡ fe834ff8-83b5-4bac-8c70-b9a0d941c83e
@@ -267,9 +273,8 @@ Importantly, the Gibbs rate saturates at $1$ and does not scale with the number 
 md"""
 *Second note*: Remember that the rates are scaled so that 
 
-$$\langle q_i \rangle = 1$$
-where the average is over the starting sequences $s$. 
-!!! This is not true is it? 
+$$\langle q \rangle = 1$$
+where the average is over the starting sequences $s$ and over sites. 
 """
 
 # ╔═╡ 53e77a3a-1c38-4a6d-ab2c-23890557087a
@@ -282,6 +287,7 @@ site_subrate = @chain all_subrate begin
 		:glauber = sum(:glauber)
 		:metropolis = sum(:metropolis)
 		:sqrt = sum(:sqrt)
+		:mutsel = sum(:mutsel)
 		:gibbs = sum(:gibbs)
 	end
 end;
@@ -318,7 +324,7 @@ In practice, Gibbs will not distinguish between "fast" and "very fast" evolving 
 # ╔═╡ 343a8fa1-5375-4fce-ae1c-e06e150a42f8
 plot(
 	site_subrates_plot...;
-	layout=grid(1,3), size=(1800, 600), margin=15Plots.PlotMeasures.mm
+	layout=grid(1,length(step_types)), size=(2400, 600), margin=15Plots.PlotMeasures.mm
 )
 
 # ╔═╡ 2b13d3f5-e4fb-4c1f-9bee-08e95641298d
@@ -366,7 +372,7 @@ end
 # ╔═╡ 9e6e32ae-8770-44a8-9b10-44244bc6d296
 plot(
 	seq_subrates_plot...;
-	layout=grid(1,3), size=(1500, 600), bottom_margin=15mm, left_margin=15mm,
+	layout=grid(2, 2), size=(1200, 1200), bottom_margin=15mm, left_margin=15mm,
 )
 
 # ╔═╡ 5c9b5503-25d7-4cf5-a155-f71dd625eb53
@@ -380,6 +386,7 @@ p_rates_v_DE_scaled, p_rates_v_DE_unscaled = let
 	q_metro = map(E -> E > 0 ? exp(-E) : 1., ΔEvals)
 	q_sqrt = map(E -> exp(-E/2), ΔEvals)
 	q_glauber = map(E -> 1/(1+exp(E)), ΔEvals)
+	q_mutsel = map(E -> abs(E) < 1e-8 ? 1 : E/(exp(E) - 1), ΔEvals)
 
 	p_unscaled = plot(
 		xlabel="ΔE",
@@ -388,6 +395,7 @@ p_rates_v_DE_scaled, p_rates_v_DE_unscaled = let
 	plot!(p_unscaled, ΔEvals, q_metro, label="Metropolis")
 	plot!(p_unscaled, ΔEvals, q_glauber, label="Glauber")
 	plot!(p_unscaled, ΔEvals, q_sqrt, label="Square-root")
+	plot!(p_unscaled, ΔEvals, q_mutsel, label="Mutsel")
 
 	p_scaled = plot(
 		xlabel="ΔE",
@@ -428,10 +436,11 @@ p_rates_v_DE_unscaled
 # ╠═82c9f968-5313-4008-b592-bae79f97e982
 # ╟─1c03adfd-c6a2-448b-b989-6792d5097d62
 # ╠═4e3c5244-5efd-4785-a7d6-82b1ecb19be6
+# ╠═3626f3bf-3cb5-44c0-84b5-774f70175bc8
 # ╠═c66169e4-939c-498e-8cfe-8f13313527cf
 # ╠═0196652c-e254-46a6-b9b7-3aaea27b442f
 # ╟─56279268-bf98-406a-b375-0ce0543461a3
-# ╟─ecab0616-7f44-4c37-8185-4f64844048ce
+# ╠═ecab0616-7f44-4c37-8185-4f64844048ce
 # ╟─fe834ff8-83b5-4bac-8c70-b9a0d941c83e
 # ╟─5373c46f-a8c1-4559-86c3-c6fd80eecbdd
 # ╟─02629ed8-7d65-4887-8e51-5fc5144467db

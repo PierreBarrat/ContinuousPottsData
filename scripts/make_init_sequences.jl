@@ -46,9 +46,9 @@ end
 
 function (@main)(ARGS)
     families = ["PF00072", "PF00595", "PF13354"]
-    step_types = [:glauber, :metropolis, :sqrt, :gibbs]
+    step_types = [:glauber, :metropolis, :sqrt, :mutsel, :gibbs]
     model = "potts"
-    qs = [.1, .5, .9]
+    qs = [0.1, 0.5, 0.9]
     folder = datadir("initial_sequences")
 
     for family in families
@@ -62,4 +62,3 @@ function (@main)(ARGS)
         wsave(filename, initial_sequences)
     end
 end
-

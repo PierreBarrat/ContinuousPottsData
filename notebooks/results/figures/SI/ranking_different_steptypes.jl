@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.13
+# v0.20.21
 
 using Markdown
 using InteractiveUtils
@@ -46,7 +46,9 @@ end
 # ╔═╡ 0c80e801-42b4-4ad7-af82-908076ad9f99
 function do_plot(
 	family; 
-	ref_step_type=:glauber, step_types=[:metropolis, :sqrt, :gibbs], kwargs...
+	ref_step_type=:glauber, 
+	step_types=[:metropolis, :sqrt, :mutsel, :gibbs], 
+	kwargs...
 )
 	ranking_ref = Float64.(load_data(family, ref_step_type)["site_ranking"])
 	plts = map(step_types) do s
@@ -63,9 +65,9 @@ function do_plot(
 
 	p = plot(
 		plts...;
-		layout=grid(1, 3),
-		size=(1800, 600),
-		margin=12mm,
+		layout=grid(1, 4),
+		size=(2400, 600),
+		margin=15mm,
 		dpi=250,
 		gridalpha=.1
 	)

@@ -32,7 +32,7 @@ function simulate_chain(
         (; sequences, info) = mcmc_sample(
             model, tvals, sampling_parameters; alignment_output=false, init,
         )
-        push!(data, (;sequences, info, init))
+        push!(data, (; sequences, info, init))
     end
     return data
 end
@@ -165,16 +165,16 @@ function sequence_sub_rate(seq, model, step_type, Ω)
     L = size(model).L
     Q = PottsEvolver.transition_rates(seq, model, step_type)
     return round(sum(Q)/Ω*L; sigdigits=3)
-end
+end#========================##========================#
 
-#========================#
+
 ######### SCRIPT #########
-#========================#
+
 
 root_folder = datadir("simulated/chains")
 
 sampling_type = [:continuous]
-step_type = [:glauber, :gibbs, :metropolis, :sqrt]#, :glauber] # only for the main fam PF00072
+step_type = [:mutsel, :glauber, :gibbs, :metropolis, :sqrt] # only for the main fam PF00072
 # step_type = [:glauber]
 families = [
     # "PF00072_potts_longterm" => "PF00072",
@@ -262,4 +262,3 @@ for (label, family) in families
         Dict("data" => data_summarized, "data_R_init" => data_R_init)
     )
 end
-

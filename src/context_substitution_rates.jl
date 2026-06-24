@@ -1,6 +1,11 @@
-#===============================================================#
+
 ###################### Utils to compute Ri ######################
-#===============================================================#
+#===============================================================##===============================================================#
+
+
+
+###################### Utils to compute Ri ######################
+
 
 function context_dependent_probability(sequence, potts; local_field=similar(potts.h))
     (; L, q) = size(potts)
@@ -26,6 +31,8 @@ function Ri_context(sequence, potts, step_type)
         map(i -> compute_Ri_metropolis(p[:, i]), 1:L)
     elseif step_type == :sqrt
         map(i -> compute_Ri_sqrt(p[:, i]), 1:L)
+    elseif step_type == :mutsel
+        map(i -> compute_Ri_mutsel(p[:, i]), 1:L)
     else
         error("Unknown step type $step_type")
     end
@@ -57,6 +64,19 @@ function compute_Ri_sqrt(π_cond)
     end
     return R
 end
+function compute_Ri_mutsel(π_cond)
+    R = 0
+    q = length(π_cond)
+    for a in 1:q, b in Iterators.filter(!=(a), 1:q)
+        dR = if abs(π_cond[a] - π_cond[b]) < 1e-8
+            1.0
+        else
+            (π_cond[a]*π_cond[b])/(π_cond[a] - π_cond[b]) * log(π_cond[a]/π_cond[b])
+        end
+        R += dR
+    end
+    return R
+end
 
 function softmax_mat!(H)
     q, L = size(H)
@@ -71,7 +91,7 @@ function softmax_mat!(H)
         # exponentiate col
 
         for a in 1:q
-            H[a, i] = exp(H[a,i] - max_val)
+            H[a, i] = exp(H[a, i] - max_val)
         end
         # foreach(a -> H[a, i] = exp(H[a, i] - max_val), 1:q)
         # normalize col

@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.13
+# v0.20.21
 
 using Markdown
 using InteractiveUtils
@@ -38,7 +38,7 @@ Plots.default(; pubfig(18)...)
 ref_step_type = :glauber
 
 # ╔═╡ 18531dd0-b2f3-4f01-b1d8-7d0bdd4c16cf
-step_types = [:glauber, :metropolis, :sqrt, :gibbs]
+step_types = [:glauber, :metropolis, :sqrt, :mutsel, :gibbs]
 
 # ╔═╡ 0253b802-b25b-4478-9c86-c8c65a27aeb3
 family = "PF00072"
@@ -82,7 +82,7 @@ end
 let 
 	p = plot(
 		plts...;
-		layout=grid(1, 3),
+		layout=grid(1, 4),
 		size=(1500, 450),
 		dpi=250,
 		gridalpha=.05,
@@ -91,6 +91,7 @@ let
 	savefig(
 		p, plotsdir("article/SI/Rseq_different_step_types.pdf")
 	)
+	p
 end
 
 # ╔═╡ 84848ff7-3dee-4631-8f1f-72b4d9529a90

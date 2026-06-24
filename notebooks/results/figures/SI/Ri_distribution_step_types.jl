@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.13
+# v0.20.21
 
 using Markdown
 using InteractiveUtils
@@ -35,7 +35,7 @@ mm = Plots.PlotMeasures.mm
 Plots.default(; pubfig(18)...)
 
 # ╔═╡ ff3102c2-d53a-4db3-8c07-cbd70a566723
-step_types = [:metropolis, :sqrt, :gibbs]
+step_types = [:metropolis, :sqrt, :mutsel, :gibbs]
 
 # ╔═╡ 1af2fcc2-bd6e-42f6-8b35-f7325a2a8432
 family = "PF00072"
@@ -103,9 +103,9 @@ end
 let 
 	p = plot(
 		plts...;
-		layout=grid(1, 3),
-		size=(1500, 450),
-		margin=15mm,
+		layout=grid(2, 2),
+		size=(1000, 1000),
+		margin=5mm,
 		dpi=250,
 		gridalpha=.05,
 	)
